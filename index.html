@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Jadwal & Data Ekstrakurikuler</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen text-slate-800 relative overflow-x-hidden bg-gradient-to-br from-indigo-100 via-sky-50 to-purple-100">
+
+  <!-- Ambient Glass Background Blobs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-indigo-400/35 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-cyan-300/35 blur-3xl"></div>
+    <div class="absolute -bottom-32 left-1/3 w-[26rem] h-[26rem] rounded-full bg-fuchsia-300/30 blur-3xl"></div>
+  </div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="login-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/30">
+          <i data-lucide="calendar-days" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">Portal Ekstrakurikuler</h1>
+        <p class="text-sm text-slate-600">Silakan masuk sebagai Siswa atau Admin untuk mengakses jadwal ekstrakurikuler.</p>
+      </div>
+
+      <!-- Role Tab Selector -->
+      <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-white/60 border border-white/70">
+        <button id="login-tab-siswa" type="button" class="py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>Siswa</span>
+        </button>
+        <button id="login-tab-admin" type="button" class="py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Admin</span>
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="Masukkan username" class="w-full pl-10 pr-4 py-2.5 text-sm bg-white/75 border border-white/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full pl-10 pr-10 py-2.5 text-sm bg-white/75 border border-white/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+            <button id="toggle-password" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition" aria-label="Tampilkan password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-300/60 text-rose-700 text-xs font-medium flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold hover:from-indigo-700 hover:to-violet-700 shadow-lg shadow-indigo-500/25 transition">
+          Masuk ke Portal
+        </button>
+      </form>
+
+      <!-- Demo Credentials Helper -->
+      <div class="rounded-2xl bg-white/50 border border-white/70 p-3.5 space-y-2 text-xs text-slate-600">
+        <p class="font-semibold text-slate-700 flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span>Akun Demo (Klik untuk isi otomatis):</span>
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-demo-siswa" type="button" class="text-left p-2 rounded-xl bg-white/70 hover:bg-white border border-white/80 transition">
+            <div class="font-semibold text-emerald-700">Siswa</div>
+            <div class="text-[11px] text-slate-500">siswa / siswa123</div>
+          </button>
+          <button id="btn-demo-admin" type="button" class="text-left p-2 rounded-xl bg-white/70 hover:bg-white border border-white/80 transition">
+            <div class="font-semibold text-indigo-700">Admin</div>
+            <div class="text-[11px] text-slate-500">admin / admin123</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-view" class="hidden min-h-screen flex-col">
+    <!-- Top Navigation -->
+    <header class="glass-panel sticky top-0 z-30 border-x-0 border-t-0 rounded-none">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Portal Ekstrakurikuler</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">Sistem Informasi Jadwal & Manajemen Ekskul Sekolah</p>
+          </div>
+        </div>
+
+        <!-- Logged-in User & Logout -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div id="user-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/70 border border-white/80 text-xs sm:text-sm font-semibold shadow-xs">
+            <i id="user-badge-icon" data-lucide="graduation-cap" class="w-4 h-4"></i>
+            <span id="user-badge-label">Siswa</span>
+          </div>
+          <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 border border-rose-200/70 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Role Context Banner -->
+    <div id="role-banner" class="border-b backdrop-blur-md transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+          <i id="role-banner-icon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
+          <span id="role-banner-text"></span>
+        </div>
+        <div id="admin-quick-actions" class="hidden items-center gap-2">
+          <button id="btn-reset-data" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 bg-white/60 hover:bg-white/90 border border-white/80 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Default</span>
+          </button>
+          <button id="btn-add-ekskul" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Tambah Ekskul</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Stats Summary -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5 transition-all">
+          <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Total Ekskul</p>
+            <p id="stat-total" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5 transition-all">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Status Aktif</p>
+            <p id="stat-aktif" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5 transition-all">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Total Kuota</p>
+            <p id="stat-kuota" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5 transition-all">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Kategori</p>
+            <p id="stat-kategori" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search, Filters & View Mode -->
+      <section class="glass-panel rounded-2xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <!-- Search -->
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="search-input" type="text" placeholder="Cari nama ekskul, pembina, atau tempat..." class="w-full pl-10 pr-4 py-2 text-sm bg-white/70 border border-white/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+
+          <!-- Category Select & View Toggle -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="filter-kategori" class="px-3 py-2 text-sm bg-white/70 border border-white/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 font-medium">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Olahraga">Olahraga</option>
+              <option value="Seni">Seni & Budaya</option>
+              <option value="Akademik">Akademik & Sains</option>
+              <option value="Teknologi">Teknologi</option>
+              <option value="Sosial">Kepramukaan & Sosial</option>
+            </select>
+
+            <div class="inline-flex rounded-xl bg-white/50 p-1 border border-white/70">
+              <button id="btn-view-grid" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Kartu</span>
+              </button>
+              <button id="btn-view-table" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                <span>Tabel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="day-filters">
+          <button data-day="Semua" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Semua Hari</button>
+          <button data-day="Senin" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Senin</button>
+          <button data-day="Selasa" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Selasa</button>
+          <button data-day="Rabu" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Rabu</button>
+          <button data-day="Kamis" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Kamis</button>
+          <button data-day="Jumat" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Jumat</button>
+          <button data-day="Sabtu" type="button" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Sabtu</button>
+        </div>
+      </section>
+
+      <!-- Results Container -->
+      <section id="ekskul-container"></section>
+
+    </main>
+  </div>
+
+  <!-- Detail Modal (Siswa & Admin) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="glass-modal rounded-3xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/60 flex items-start justify-between gap-4">
+        <div>
+          <span id="detail-kategori" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mb-1.5"></span>
+          <h2 id="detail-nama" class="text-xl font-bold text-slate-900"></h2>
+        </div>
+        <button id="close-detail-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white/60 transition" aria-label="Tutup detail">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/55 p-4 rounded-2xl border border-white/70">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-xs text-slate-500">Hari Kegiatan</p>
+              <p id="detail-hari" class="font-semibold text-slate-800"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="clock" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-xs text-slate-500">Waktu</p>
+              <p id="detail-waktu" class="font-semibold text-slate-800"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-xs text-slate-500">Tempat / Lokasi</p>
+              <p id="detail-tempat" class="font-semibold text-slate-800"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="user-check" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-xs text-slate-500">Pembina</p>
+              <p id="detail-pembina" class="font-semibold text-slate-800"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="users" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-xs text-slate-500">Kuota Maksimal</p>
+              <p id="detail-kuota" class="font-semibold text-slate-800"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="activity" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div>
+              <p class="text-xs text-slate-500">Status</p>
+              <p id="detail-status" class="font-semibold"></p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Deskripsi Kegiatan</p>
+          <p id="detail-deskripsi" class="text-slate-700 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-white/40 border-t border-slate-200/60 flex justify-end">
+        <button id="btn-detail-ok" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal (Admin Only) -->
+  <div id="form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="glass-modal rounded-3xl max-w-xl w-full overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200/60 flex items-center justify-between shrink-0">
+        <h2 id="form-modal-title" class="text-lg font-bold text-slate-900">Tambah Ekstrakurikuler</h2>
+        <button id="close-form-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white/60 transition" aria-label="Tutup form">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="ekskul-form" class="p-6 space-y-4 overflow-y-auto text-sm">
+        <input type="hidden" id="field-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="field-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Ekstrakurikuler *</label>
+            <input id="field-nama" type="text" required placeholder="Contoh: Basket, Pramuka, Robotika" class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="field-kategori" class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Jenis *</label>
+            <select id="field-kategori" required class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Olahraga">Olahraga</option>
+              <option value="Seni">Seni & Budaya</option>
+              <option value="Akademik">Akademik & Sains</option>
+              <option value="Teknologi">Teknologi</option>
+              <option value="Sosial">Kepramukaan & Sosial</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="field-status" class="block text-xs font-semibold text-slate-700 mb-1">Status *</label>
+            <select id="field-status" required class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Aktif">Aktif</option>
+              <option value="Penuh">Kuota Penuh</option>
+              <option value="Libur">Libur Sementara</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="field-hari" class="block text-xs font-semibold text-slate-700 mb-1">Hari Latihan *</label>
+            <input id="field-hari" type="text" required placeholder="Contoh: Selasa & Kamis" class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="field-waktu" class="block text-xs font-semibold text-slate-700 mb-1">Waktu *</label>
+            <input id="field-waktu" type="text" required placeholder="Contoh: 15:30 - 17:30 WIB" class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="field-tempat" class="block text-xs font-semibold text-slate-700 mb-1">Tempat / Lokasi *</label>
+            <input id="field-tempat" type="text" required placeholder="Contoh: Lapangan Basket Indoor" class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="field-pembina" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pembina *</label>
+            <input id="field-pembina" type="text" required placeholder="Contoh: Pak Andi Wijaya" class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="field-kuota" class="block text-xs font-semibold text-slate-700 mb-1">Kuota Siswa *</label>
+            <input id="field-kuota" type="number" min="1" max="500" required placeholder="30" class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="field-deskripsi" class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi & Perlengkapan</label>
+            <textarea id="field-deskripsi" rows="3" placeholder="Jelaskan kegiatan singkat atau perlengkapan yang perlu dibawa siswa..." class="w-full px-3.5 py-2 bg-white/80 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-200/60">
+          <button id="btn-cancel-form" type="button" class="px-4 py-2 rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-semibold hover:bg-white transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold hover:from-indigo-700 hover:to-violet-700 shadow-sm transition">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="glass-modal rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="w-11 h-11 rounded-full bg-rose-500/15 text-rose-600 flex items-center justify-center">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Hapus Ekstrakurikuler?</h3>
+        <p id="delete-confirm-text" class="text-sm text-slate-600 mt-1"></p>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-cancel-delete" type="button" class="px-4 py-2 rounded-xl bg-white/70 border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-white transition">Batal</button>
+        <button id="btn-confirm-delete" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900/90 backdrop-blur-md text-white text-sm font-medium shadow-xl border border-white/10 transition-all">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
